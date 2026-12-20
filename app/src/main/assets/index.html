@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Asisten JP v2.0</title>
+<style>
+  :root {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface-subtle: #F4F4F5;
+    --border: #E4E4E7;
+    --border-strong: #D4D4D8;
+    --ink: #111113;
+    --ink-muted: #52525B;
+    --ink-soft: #71717A;
+    --accent: #10B981;
+    --accent-bg: #ECFDF5;
+    --warn: #D97706;
+    --warn-bg: #FFFBEB;
+    --danger: #DC2626;
+    --danger-bg: #FEF2F2;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 72px 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(250, 250, 250, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+  }
+  .brand-dot.live { background: var(--accent); }
+  .brand-dot.break { background: var(--warn); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+  }
+  .badge.ok { border-color: #A7F3D0; background: var(--accent-bg); color: #065F46; }
+  .badge.warn { border-color: #FDE68A; background: var(--warn-bg); color: #92400E; }
+  .badge.err { border-color: #FECACA; background: var(--danger-bg); color: #991B1B; }
+
+  main { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: var(--surface-subtle);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .stat-val { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .stat-lbl { font-size: 11px; color: var(--ink-soft); }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .row:first-child { padding-top: 0; }
+  .row-meta { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+  button, .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:active { opacity: 0.85; }
+  .btn-primary {
+    background: var(--ink);
+    color: #FFFFFF;
+    border-color: var(--ink);
+  }
+  .btn-emerald {
+    background: var(--accent);
+    color: #052E16;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: #FECACA;
+  }
+  .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 6px; }
+  .btn-block { width: 100%; padding: 10px 14px; }
+
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--ink);
+  }
+  label.fld {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin: 8px 0 4px;
+  }
+  label.fld:first-child { margin-top: 0; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 8px;
+    gap: 3px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    border-radius: 6px;
+  }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+
+  nav.tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 10.5px;
+    padding: 4px 2px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  nav.tabs button.active {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface);
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .item-title { font-weight: 600; font-size: 13px; }
+  .item-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+  .log-item {
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-top { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 10.5px; }
+
+  .empty {
+    text-align: center;
+    color: var(--ink-soft);
+    padding: 18px 8px;
+    font-size: 12px;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 17, 19, 0.35);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 14px 14px 0 0;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .modal-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span id="hdrDot" class="brand-dot"></span>
+    <span>Asisten JP</span>
+    <span style="font-size:11px;font-weight:400;color:var(--ink-soft);">v2.0</span>
+  </div>
+  <span id="hdrStatus" class="badge">Siap</span>
+</header>
+
+<main>
+  <!-- TAB 1: BERANDA -->
+  <section id="tab-home" class="panel active">
+    <div class="card">
+      <div class="card-title">Kontrol Cepat</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button id="btnStart" class="btn-primary btn-block" onclick="startSession()">Mulai Overlay</button>
+        <button id="btnStop" class="btn-danger btn-block" onclick="stopSession()">Stop</button>
+      </div>
+      <button class="btn-block" onclick="openWA()">Buka WhatsApp</button>
+      <div class="row-meta" style="margin-top:8px;" id="runtimeSummary">
+        Siklus cek 10 detik · Istirahat otomatis 3 menit tiap 10 menit · Lokal tanpa internet.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Mode Operasi</div>
+      <div class="seg">
+        <button id="mode-manual" onclick="setMode('manual')">Manual</button>
+        <button id="mode-tanya_dulu" onclick="setMode('tanya_dulu')">Tanya Dulu</button>
+        <button id="mode-otomatis" onclick="setMode('otomatis')">Otomatis</button>
+      </div>
+      <div class="row-meta" style="margin-top:8px;" id="modeHint"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Status Izin Perangkat</div>
+      <div class="row">
+        <div>
+          <div><strong>Accessibility Service</strong></div>
+          <div class="row-meta">Membaca layar WA &amp; aksi JP/Tanya</div>
+        </div>
+        <button class="btn-sm" id="btnPermAcc" onclick="openAcc()">Aktifkan</button>
+      </div>
+      <div class="row">
+        <div>
+          <div><strong>Floating Overlay</strong></div>
+          <div class="row-meta">Tombol melayang JP / Tanya / Stop</div>
+        </div>
+        <button class="btn-sm" id="btnPermOvl" onclick="openOvl()">Izinkan</button>
+      </div>
+      <div class="row">
+        <div>
+          <div><strong>Bebas Batas Baterai</strong></div>
+          <div class="row-meta">Supaya tidak dimatikan ColorOS</div>
+        </div>
+        <button class="btn-sm" id="btnPermBat" onclick="openBat()">Atur</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ringkasan Lokal</div>
+      <div class="grid-3">
+        <div class="stat">
+          <div class="stat-val" id="statProducts">0</div>
+          <div class="stat-lbl">Produk aktif</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statAdmins">0</div>
+          <div class="stat-lbl">Admin antrean</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statFormats">0</div>
+          <div class="stat-lbl">Format terekam</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Uji Pencocokan Kata Kunci</div>
+      <textarea id="testInput" rows="2" placeholder="Tempel contoh pesan admin jaspost di sini..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+        <button class="btn-sm btn-primary" onclick="runMatchTest()">Cek Skor</button>
+        <span id="testResult" class="row-meta">Belum diuji.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRODUK -->
+  <section id="tab-products" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Kata Kunci Produk Murni</span>
+        <button class="btn-sm btn-primary" onclick="openProductModal()">+ Tambah</button>
+      </div>
+      <div class="row-meta" style="margin-bottom:10px;">
+        Cocokkan isi produk murni tanpa syarat nama grup atau nomor penjual.
+      </div>
+      <div id="productList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ADMIN -->
+  <section id="tab-admins" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Antrean Nomor Admin</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="resetCooldowns()">Reset Cooldown</button>
+          <button class="btn-sm btn-primary" onclick="openAdminModal()">+ Tambah</button>
+        </div>
+      </div>
+      <div id="adminList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: FORMAT -->
+  <section id="tab-formats" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Format Pesan Unik Terekam</span>
+        <button class="btn-sm btn-danger" onclick="clearFormats()">Bersihkan</button>
+      </div>
+      <div class="row-meta" style="margin-bottom:10px;">
+        Filter otomatis melewati chat pembeli agar tidak ikut tercatat.
+      </div>
+      <div id="formatList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SETELAN & LOG -->
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <div class="card-title">Parameter Aman</div>
+      <div class="grid-2">
+        <div>
+          <label class="fld">Siklus Cek (detik)</label>
+          <input id="cfgCycle" type="number" min="3" max="120" />
+        </div>
+        <div>
+          <label class="fld">Cooldown/Admin (detik)</label>
+          <input id="cfgCooldown" type="number" min="3" max="300" />
+        </div>
+        <div>
+          <label class="fld">Kerja Sebelum Rehat (mnt)</label>
+          <input id="cfgWorkMin" type="number" min="1" max="120" />
+        </div>
+        <div>
+          <label class="fld">Durasi Istirahat (mnt)</label>
+          <input id="cfgBreakMin" type="number" min="1" max="30" />
+        </div>
+        <div>
+          <label class="fld">Skor Minimal Match</label>
+          <input id="cfgMinScore" type="number" min="1" max="10" />
+        </div>
+        <div>
+          <label class="fld">Target Aplikasi</label>
+          <select id="cfgTargetPkg">
+            <option value="com.whatsapp">WhatsApp</option>
+            <option value="com.whatsapp.w4b">WA Business</option>
+            <option value="both">Keduanya</option>
+          </select>
+        </div>
+      </div>
+      <label class="fld">Template Tombol Tanya ({produk} otomatis diisi)</label>
+      <textarea id="cfgAskTemplate" rows="2"></textarea>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <div>Rekam Format Admin Otomatis</div>
+          <div class="row-meta">Simpan variasi format baru secara lokal</div>
+        </div>
+        <input id="cfgAutoRecord" type="checkbox" style="width:18px;height:18px;" />
+      </div>
+      <button class="btn-primary btn-block" style="margin-top:10px;" onclick="saveSettings()">Simpan Setelan</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Backup &amp; Sinkronisasi JSON</div>
+      <div class="grid-2">
+        <button onclick="exportJsonFile()">Export File JSON</button>
+        <button onclick="importJsonFile()">Import File JSON</button>
+      </div>
+      <button class="btn-block" style="margin-top:8px;" onclick="copyJson()">Salin JSON ke Clipboard</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Log Aktivitas Lokal</span>
+        <button class="btn-sm btn-danger" onclick="clearLogs()">Hapus Log</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="active" data-tab="home" onclick="switchTab('home')"><span>Beranda</span></button>
+  <button data-tab="products" onclick="switchTab('products')"><span>Produk</span></button>
+  <button data-tab="admins" onclick="switchTab('admins')"><span>Admin</span></button>
+  <button data-tab="formats" onclick="switchTab('formats')"><span>Format</span></button>
+  <button data-tab="settings" onclick="switchTab('settings')"><span>Setelan</span></button>
+</nav>
+
+<!-- MODAL PRODUK -->
+<div id="modalProduct" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="mpTitle">Tambah Produk</span>
+      <button class="btn-sm" onclick="closeModal('modalProduct')">Tutup</button>
+    </div>
+    <input type="hidden" id="mpId" />
+    <label class="fld">Nama Produk</label>
+    <input id="mpName" placeholder="Contoh: Instagram Followers" />
+    <label class="fld">Kategori</label>
+    <input id="mpCat" placeholder="Instagram / TikTok / WhatsApp" />
+    <label class="fld">Kata Kunci Cocok (pisahkan dengan koma)</label>
+    <textarea id="mpKeywords" rows="2" placeholder="ig followers, foll ig, suntik ig"></textarea>
+    <label class="fld">Kata Kunci Pengecualian (pisahkan dengan koma)</label>
+    <input id="mpExcludes" placeholder="apk premium, akun ff" />
+    <label class="fld">Template Balasan</label>
+    <textarea id="mpReply" rows="2" placeholder="Ready harga reseller..."></textarea>
+    <button class="btn-primary btn-block" style="margin-top:12px;" onclick="saveProductModal()">Simpan Produk</button>
+  </div>
+</div>
+
+<!-- MODAL ADMIN -->
+<div id="modalAdmin" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="maTitle">Tambah Admin</span>
+      <button class="btn-sm" onclick="closeModal('modalAdmin')">Tutup</button>
+    </div>
+    <input type="hidden" id="maId" />
+    <label class="fld">Label Antrean</label>
+    <input id="maLabel" placeholder="Admin JP 1" />
+    <label class="fld">Nama Kontak / Nomor WA (sesuai pencarian WA)</label>
+    <input id="maPhone" placeholder="Admin JP atau 0812..." />
+    <label class="fld">Catatan Format Unik</label>
+    <input id="maNote" placeholder="Wajib pakai header OPEN" />
+    <button class="btn-primary btn-block" style="margin-top:12px;" onclick="saveAdminModal()">Simpan Admin</button>
+  </div>
+</div>
+
+<script>
+const hasNative = typeof window.AndroidBridge !== "undefined";
+
+let state = {
+  config: {
+    cycleIntervalSec: 10,
+    adminCooldownSec: 10,
+    workMinutesBeforeBreak: 10,
+    breakMinutes: 3,
+    minMatchScore: 2,
+    mode: "tanya_dulu",
+    autoRecordFormat: true,
+    targetPackage: "com.whatsapp",
+    askTemplate: "Halo admin, {produk} ready ya?"
+  },
+  products: [],
+  admins: [],
+  recordedFormats: [],
+  logs: [],
+  runtime: {}
+};
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function loadState(skipSettings) {
+  if (hasNative) {
+    try {
+      state = JSON.parse(window.AndroidBridge.getStateJson());
+    } catch (e) {}
+  } else {
+    try {
+      const saved = localStorage.getItem("asisten_jp_preview");
+      if (saved) state = JSON.parse(saved);
+    } catch (e) {}
+  }
+  renderAll(skipSettings);
+}
+
+function persistLocalPreview() {
+  if (!hasNative) {
+    localStorage.setItem("asisten_jp_preview", JSON.stringify(state));
+  }
+}
+
+window.onNativeRefresh = function() {
+  loadState();
+};
+
+function switchTab(name) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+}
+
+function renderAll(skipSettings) {
+  const cfg = state.config || {};
+  const rt = state.runtime || {};
+
+  // Header badge & permissions
+  let status = { accessibilityEnabled: false, accessibilityConnected: false, overlayPermission: false, batteryOptimizedFree: false, overlayVisible: false, sessionActive: false };
+  if (hasNative) {
+    try { status = JSON.parse(window.AndroidBridge.getStatusJson()); } catch (e) {}
+  }
+
+  const hdrDot = document.getElementById("hdrDot");
+  const hdrStatus = document.getElementById("hdrStatus");
+  hdrDot.className = "brand-dot";
+  hdrStatus.className = "badge";
+  if (rt.isBreak) {
+    hdrDot.classList.add("break");
+    hdrStatus.classList.add("warn");
+    const s = rt.remainingBreakSec || 0;
+    hdrStatus.textContent = "Rehat " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  } else if (rt.sessionActive || status.sessionActive) {
+    hdrDot.classList.add("live");
+    hdrStatus.classList.add("ok");
+    hdrStatus.textContent = "Aktif";
+  } else {
+    hdrStatus.textContent = "Siap";
+  }
+
+  const accBtn = document.getElementById("btnPermAcc");
+  accBtn.textContent = (status.accessibilityEnabled || status.accessibilityConnected) ? "Aktif" : "Aktifkan";
+  accBtn.className = (status.accessibilityEnabled || status.accessibilityConnected) ? "btn-sm btn-emerald" : "btn-sm";
+
+  const ovlBtn = document.getElementById("btnPermOvl");
+  ovlBtn.textContent = status.overlayPermission ? "Diizinkan" : "Izinkan";
+  ovlBtn.className = status.overlayPermission ? "btn-sm btn-emerald" : "btn-sm";
+
+  const batBtn = document.getElementById("btnPermBat");
+  batBtn.textContent = status.batteryOptimizedFree ? "Aman" : "Atur";
+  batBtn.className = status.batteryOptimizedFree ? "btn-sm btn-emerald" : "btn-sm";
+
+  // Mode segmented control
+  ["manual", "tanya_dulu", "otomatis"].forEach(m => {
+    document.getElementById("mode-" + m).classList.toggle("active", (cfg.mode || "tanya_dulu") === m);
+  });
+  const modeMap = {
+    manual: "Hanya membaca & menampilkan tombol overlay JP/Tanya tanpa aksi otomatis.",
+    tanya_dulu: "Saat cocok, memberi notifikasi & menyiapkan draft agar kamu cek sebelum kirim.",
+    otomatis: "Saat cocok di siklus 10 detik, otomatis meneruskan JP ke admin siap antre."
+  };
+  document.getElementById("modeHint").textContent = modeMap[cfg.mode || "tanya_dulu"] || "";
+
+  document.getElementById("runtimeSummary").textContent =
+    "Siklus cek " + (cfg.cycleIntervalSec || 10) + " dtk · Cooldown " + (cfg.adminCooldownSec || 10) +
+    " dtk · Rehat " + (cfg.breakMinutes || 3) + " mnt tiap " + (cfg.workMinutesBeforeBreak || 10) + " mnt.";
+
+  document.getElementById("statProducts").textContent = (state.products || []).filter(p => p.enabled !== false).length;
+  document.getElementById("statAdmins").textContent = (state.admins || []).filter(a => a.active !== false).length;
+  document.getElementById("statFormats").textContent = (state.recordedFormats || []).length;
+
+  renderProducts();
+  renderAdmins();
+  renderFormats();
+  if (!skipSettings) renderSettings();
+  renderLogs();
+}
+
+function renderProducts() {
+  const el = document.getElementById("productList");
+  const list = state.products || [];
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">Belum ada produk. Ketuk + Tambah.</div>';
+    return;
+  }
+  el.innerHTML = list.map((p, idx) => {
+    const kws = (p.keywords || []).map(k => '<span class="chip">' + esc(k) + '</span>').join("");
+    return '<div class="item-card">' +
+      '<div class="item-head">' +
+        '<div>' +
+          '<div class="item-title">' + esc(p.name) + '</div>' +
+          '<div class="row-meta">' + esc(p.category || "Umum") + ' · ' + (p.enabled === false ? "Nonaktif" : "Aktif") + '</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button class="btn-sm" onclick="toggleProduct(' + idx + ')">' + (p.enabled === false ? "Aktifkan" : "Matikan") + '</button>' +
+          '<button class="btn-sm" onclick="openProductModal(' + idx + ')">Edit</button>' +
+          '<button class="btn-sm btn-danger" onclick="deleteProduct(' + idx + ')">Hapus</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chips">' + kws + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderAdmins() {
+  const el = document.getElementById("adminList");
+  const list = state.admins || [];
+  const cdMs = ((state.config && state.config.adminCooldownSec) || 10) * 1000;
+  const now = (state.runtime && state.runtime.nowMs) || Date.now();
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">Belum ada admin di antrean.</div>';
+    return;
+  }
+  el.innerHTML = list.map((a, idx) => {
+    const rem = Math.max(0, Math.ceil(((a.lastForwardedAt || 0) + cdMs - now) / 1000));
+    const badge = a.active === false
+      ? '<span class="badge">Nonaktif</span>'
+      : (rem > 0 ? '<span class="badge warn">Cooldown ' + rem + 'd</span>' : '<span class="badge ok">Siap</span>');
+    return '<div class="item-card">' +
+      '<div class="item-head">' +
+        '<div>' +
+          '<div class="item-title">' + esc(a.label) + ' ' + badge + '</div>' +
+          '<div class="row-meta">' + esc(a.phoneOrName || "-") + ' · Terkirim: ' + (a.totalSent || 0) + '</div>' +
+          (a.uniqueFormatNote ? '<div class="row-meta">' + esc(a.uniqueFormatNote) + '</div>' : '') +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button class="btn-sm" onclick="openAdminModal(' + idx + ')">Edit</button>' +
+          '<button class="btn-sm btn-danger" onclick="deleteAdmin(' + idx + ')">Hapus</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderFormats() {
+  const el = document.getElementById("formatList");
+  const list = state.recordedFormats || [];
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">Belum ada format admin unik terekam.</div>';
+    return;
+  }
+  el.innerHTML = list.map((f, idx) => {
+    return '<div class="item-card">' +
+      '<div class="item-head">' +
+        '<div>' +
+          '<div class="item-title">' + esc(f.adminLabel || "Admin") + ' <span class="badge">×' + (f.count || 1) + '</span></div>' +
+          '<div class="row-meta">' + esc(f.lastSeenAt || "") + '</div>' +
+        '</div>' +
+        '<button class="btn-sm btn-danger" onclick="deleteFormat(' + idx + ')">Hapus</button>' +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:12px;color:var(--ink-muted);">' + esc(f.sampleText || "") + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderSettings() {
+  const cfg = state.config || {};
+  document.getElementById("cfgCycle").value = cfg.cycleIntervalSec || 10;
+  document.getElementById("cfgCooldown").value = cfg.adminCooldownSec || 10;
+  document.getElementById("cfgWorkMin").value = cfg.workMinutesBeforeBreak || 10;
+  document.getElementById("cfgBreakMin").value = cfg.breakMinutes || 3;
+  document.getElementById("cfgMinScore").value = cfg.minMatchScore || 2;
+  document.getElementById("cfgTargetPkg").value = cfg.targetPackage || "com.whatsapp";
+  document.getElementById("cfgAskTemplate").value = cfg.askTemplate || "Halo admin, {produk} ready ya?";
+  document.getElementById("cfgAutoRecord").checked = cfg.autoRecordFormat !== false;
+}
+
+function renderLogs() {
+  const el = document.getElementById("logList");
+  const logs = state.logs || [];
+  if (!logs.length) {
+    el.innerHTML = '<div class="empty">Belum ada aktivitas.</div>';
+    return;
+  }
+  el.innerHTML = logs.slice(0, 40).map(l => {
+    return '<div class="log-item">' +
+      '<div class="log-top"><strong>' + esc(l.type) + ' · ' + esc(l.title) + '</strong><span>' + esc(l.timestamp) + '</span></div>' +
+      '<div style="color:var(--ink-muted);margin-top:2px;">' + esc(l.detail) + '</div>' +
+    '</div>';
+  }).join("");
+}
+
+// Actions
+function startSession() {
+  if (hasNative) window.AndroidBridge.startOverlayAndSession();
+  else alert("Fitur Overlay berjalan saat dipasang sebagai APK Android.");
+}
+function stopSession() {
+  if (hasNative) window.AndroidBridge.stopOverlayAndSession();
+}
+function openWA() {
+  if (hasNative) window.AndroidBridge.openWhatsApp();
+}
+function openAcc() {
+  if (hasNative) window.AndroidBridge.openAccessibilitySettings();
+}
+function openOvl() {
+  if (hasNative) window.AndroidBridge.openOverlaySettings();
+}
+function openBat() {
+  if (hasNative) window.AndroidBridge.openBatterySettings();
+}
+
+function setMode(mode) {
+  state.config.mode = mode;
+  saveConfigOnly();
+  renderAll();
+}
+
+function saveConfigOnly() {
+  if (hasNative) window.AndroidBridge.saveConfigJson(JSON.stringify(state.config));
+  else persistLocalPreview();
+}
+
+function saveSettings() {
+  state.config.cycleIntervalSec = Math.max(3, Number(document.getElementById("cfgCycle").value) || 10);
+  state.config.adminCooldownSec = Math.max(3, Number(document.getElementById("cfgCooldown").value) || 10);
+  state.config.workMinutesBeforeBreak = Math.max(1, Number(document.getElementById("cfgWorkMin").value) || 10);
+  state.config.breakMinutes = Math.max(1, Number(document.getElementById("cfgBreakMin").value) || 3);
+  state.config.minMatchScore = Math.max(1, Number(document.getElementById("cfgMinScore").value) || 2);
+  state.config.targetPackage = document.getElementById("cfgTargetPkg").value;
+  state.config.askTemplate = document.getElementById("cfgAskTemplate").value.trim() || "Halo admin, {produk} ready ya?";
+  state.config.autoRecordFormat = document.getElementById("cfgAutoRecord").checked;
+  saveConfigOnly();
+  if (hasNative) window.AndroidBridge.showToast("Setelan disimpan.");
+  renderAll();
+}
+
+function runMatchTest() {
+  const txt = document.getElementById("testInput").value.trim();
+  const out = document.getElementById("testResult");
+  if (!txt) { out.textContent = "Isi contoh pesan dulu."; return; }
+  if (hasNative) {
+    const res = JSON.parse(window.AndroidBridge.testMatchJson(txt));
+    if (res.matched) {
+      out.textContent = "Cocok: " + res.productName + " (skor " + res.score + ") · [" + res.keywords + "]" + (res.isBuyerLike ? " · Mirip chat pembeli" : "");
+    } else {
+      out.textContent = "Tidak cocok." + (res.isBuyerLike ? " (Terdeteksi mirip chat pembeli — tidak direkam)" : "");
+    }
+  } else {
+    out.textContent = "Preview mode browser: uji regex aktif penuh di APK Android.";
+  }
+}
+
+function openProductModal(idx) {
+  const isEdit = typeof idx === "number";
+  document.getElementById("mpTitle").textContent = isEdit ? "Edit Produk" : "Tambah Produk";
+  if (isEdit) {
+    const p = state.products[idx];
+    document.getElementById("mpId").value = p.id || "";
+    document.getElementById("mpName").value = p.name || "";
+    document.getElementById("mpCat").value = p.category || "";
+    document.getElementById("mpKeywords").value = (p.keywords || []).join(", ");
+    document.getElementById("mpExcludes").value = (p.excludeKeywords || []).join(", ");
+    document.getElementById("mpReply").value = p.replyTemplate || "";
+  } else {
+    document.getElementById("mpId").value = "";
+    document.getElementById("mpName").value = "";
+    document.getElementById("mpCat").value = "Instagram";
+    document.getElementById("mpKeywords").value = "";
+    document.getElementById("mpExcludes").value = "apk premium, akun ff";
+    document.getElementById("mpReply").value = "";
+  }
+  document.getElementById("modalProduct").classList.add("open");
+}
+
+function saveProductModal() {
+  const id = document.getElementById("mpId").value || ("prod-" + Date.now());
+  const item = {
+    id,
+    name: document.getElementById("mpName").value.trim() || "Produk Baru",
+    category: document.getElementById("mpCat").value.trim() || "Umum",
+    keywords: document.getElementById("mpKeywords").value.split(",").map(s => s.trim()).filter(Boolean),
+    excludeKeywords: document.getElementById("mpExcludes").value.split(",").map(s => s.trim()).filter(Boolean),
+    replyTemplate: document.getElementById("mpReply").value.trim(),
+    enabled: true
+  };
+  const i = state.products.findIndex(p => p.id === id);
+  if (i >= 0) {
+    item.enabled = state.products[i].enabled !== false;
+    state.products[i] = item;
+  } else {
+    state.products.push(item);
+  }
+  if (hasNative) window.AndroidBridge.saveProductsJson(JSON.stringify(state.products));
+  else persistLocalPreview();
+  closeModal("modalProduct");
+  renderAll();
+}
+
+function toggleProduct(idx) {
+  state.products[idx].enabled = state.products[idx].enabled === false;
+  if (hasNative) window.AndroidBridge.saveProductsJson(JSON.stringify(state.products));
+  renderAll();
+}
+
+function deleteProduct(idx) {
+  state.products.splice(idx, 1);
+  if (hasNative) window.AndroidBridge.saveProductsJson(JSON.stringify(state.products));
+  renderAll();
+}
+
+function openAdminModal(idx) {
+  const isEdit = typeof idx === "number";
+  document.getElementById("maTitle").textContent = isEdit ? "Edit Admin" : "Tambah Admin";
+  if (isEdit) {
+    const a = state.admins[idx];
+    document.getElementById("maId").value = a.id || "";
+    document.getElementById("maLabel").value = a.label || "";
+    document.getElementById("maPhone").value = a.phoneOrName || "";
+    document.getElementById("maNote").value = a.uniqueFormatNote || "";
+  } else {
+    document.getElementById("maId").value = "";
+    document.getElementById("maLabel").value = "";
+    document.getElementById("maPhone").value = "";
+    document.getElementById("maNote").value = "";
+  }
+  document.getElementById("modalAdmin").classList.add("open");
+}
+
+function saveAdminModal() {
+  const id = document.getElementById("maId").value || ("adm-" + Date.now());
+  const existing = state.admins.find(a => a.id === id);
+  const item = {
+    id,
+    label: document.getElementById("maLabel").value.trim() || "Admin",
+    phoneOrName: document.getElementById("maPhone").value.trim(),
+    uniqueFormatNote: document.getElementById("maNote").value.trim(),
+    active: existing ? existing.active !== false : true,
+    lastForwardedAt: existing ? (existing.lastForwardedAt || 0) : 0,
+    totalSent: existing ? (existing.totalSent || 0) : 0
+  };
+  const i = state.admins.findIndex(a => a.id === id);
+  if (i >= 0) state.admins[i] = item;
+  else state.admins.push(item);
+  if (hasNative) window.AndroidBridge.saveAdminsJson(JSON.stringify(state.admins));
+  else persistLocalPreview();
+  closeModal("modalAdmin");
+  renderAll();
+}
+
+function deleteAdmin(idx) {
+  state.admins.splice(idx, 1);
+  if (hasNative) window.AndroidBridge.saveAdminsJson(JSON.stringify(state.admins));
+  renderAll();
+}
+
+function resetCooldowns() {
+  if (hasNative) window.AndroidBridge.resetCooldowns();
+  else state.admins.forEach(a => a.lastForwardedAt = 0);
+  loadState();
+}
+
+function deleteFormat(idx) {
+  state.recordedFormats.splice(idx, 1);
+  if (hasNative) window.AndroidBridge.saveRecordedFormatsJson(JSON.stringify(state.recordedFormats));
+  renderAll();
+}
+
+function clearFormats() {
+  state.recordedFormats = [];
+  if (hasNative) window.AndroidBridge.saveRecordedFormatsJson("[]");
+  renderAll();
+}
+
+function clearLogs() {
+  if (hasNative) window.AndroidBridge.clearLogs();
+  state.logs = [];
+  renderLogs();
+}
+
+function exportJsonFile() {
+  if (hasNative) window.AndroidBridge.triggerExportFile();
+}
+
+function importJsonFile() {
+  if (hasNative) window.AndroidBridge.triggerImportFile();
+}
+
+function copyJson() {
+  if (hasNative) {
+    window.AndroidBridge.copyToClipboard(window.AndroidBridge.exportJsonText());
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+loadState();
+setInterval(() => {
+  if (hasNative && !document.querySelector('.modal-backdrop.open')) loadState(true);
+}, 2000);
+</script>
+</body>
+</html>

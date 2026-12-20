@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asisten JP</string>
+    <string name="accessibility_service_label">Asisten JP – Pembaca Layar WA</string>
+    <string name="accessibility_service_description">Membaca layar WhatsApp secara lokal untuk mendeteksi kata kunci produk jasun, merekam format pesan admin (bukan pembeli), serta membantu meneruskan JP dengan jeda aman 10 detik dan istirahat otomatis. Tidak menggunakan internet dan data tersimpan di HP.</string>
+    <string name="notification_channel_name">Asisten JP Kontrol</string>
+    <string name="notification_channel_desc">Menampilkan status aktif floating overlay dan siklus Asisten JP.</string>
+</resources>
