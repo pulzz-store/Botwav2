@@ -31,7 +31,7 @@ object ProductMatcher {
         return input
             .lowercase(Locale.ROOT)
             .replace(Regex("[^a-z0-9\s]"), " ")
-            .replace(Regex("\s+"), " ")
+            .replace(Regex("\\s+"), " ")
             .trim()
     }
 
